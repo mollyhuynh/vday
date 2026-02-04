@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine?</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background-color: #ffe3f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #animationLayer {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  h1 {
+    font-size: 3em;
+    color: #d60463;
+    text-align: center;
+    margin-bottom: 50px;
+    z-index: 2;
+    position: relative;
+  }
+
+  .buttons {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    z-index: 2;
+  }
+
+  button {
+    font-size: 2em;
+    padding: 12px 24px;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+  }
+
+  #yesBtn { background-color: #d60463; color: white; }
+  #noBtn { background-color: #4f4e4f; color: white; }
+
+  #restartBtn {
+    display: none;
+    margin-top: 20px;
+    background-color: #99d9fe;
+    color: white;
+    z-index: 2;
+    font-size: 1.5em;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+  }
+
+  #result {
+    margin-top: 20px;
+    text-align: center;
+    z-index: 2;
+    position: relative;
+  }
+
+  img {
+    max-width: 80%;
+    height: auto;
+    border-radius: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* CSS Heart Shape */
+  .heart {
+    position: absolute;
+    width: 20px; height: 18px;
+    background-color: #ff4d6d;
+    transform: rotate(-45deg);
+  }
+  .heart::before, .heart::after {
+    content: "";
+    position: absolute;
+    width: 20px; height: 18px;
+    background-color: #ff4d6d;
+    border-radius: 50%;
+  }
+  .heart::before { top: -9px; left: 0; }
+  .heart::after { top: 0; left: 10px; }
+</style>
+</head>
+<body>
+<div id="animationLayer"></div>
+
+<h1>Joseph, will you be my Valentine?</h1>
+
+<div class="buttons" id="buttonContainer">
+  <button id="yesBtn">Yes</button>
+  <button id="noBtn">No</button>
+</div>
+
+<div id="result"></div>
+<button id="restartBtn">Restart</button>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const result = document.getElementById("result");
+const animLayer = document.getElementById("animationLayer");
+const restartBtn = document.getElementById("restartBtn");
+
+let moveCount = 0;
+const maxMoves = 10;
+let heartInterval;
+
+// ----------------- Floating Hearts -----------------
+function startHearts() {
+  heartInterval = setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.top = window.innerHeight + "px";
+    heart.style.width = 15 + Math.random()*15 + "px";
+    heart.style.height = heart.style.width*0.9 + "px";
+    animLayer.appendChild(heart);
+    heart.animate([
+      { transform: "translateY(0)", opacity: 1 },
+      { transform: `translateY(-${window.innerHeight}px)`, opacity: 0 }
+    ], { duration: 4000 + Math.random()*4000, easing: "linear" });
+    setTimeout(() => heart.remove(), 8000);
+  }, 200);
+}
+startHearts();
+
+// ----------------- Reset -----------------
+function resetPage() {
+  animLayer.innerHTML = "";
+  result.innerHTML = "";
+  restartBtn.style.display = "none";
+  yesBtn.style.display = "inline-block";
+  noBtn.style.display = "inline-block";
+  moveCount = 0;
+  document.body.style.backgroundColor = "#ffe3f0";
+  startHearts();
+}
+
+// ----------------- Yes Button -----------------
+yesBtn.addEventListener("click", () => {
+  clearInterval(heartInterval);
+  animLayer.innerHTML = "";
+  result.innerHTML = `
+    <h2>Fake news can’t deny this Valentine.</h2>
+    <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExeHlub2Fub3h5a2V4ZWptb2ZydWd3dGpwcnNkc3g5cjR2bXRkaXVhNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/FbiL9rsmZN3ib2JSGo/giphy.gif" alt="Trump dancing">
+  `;
+  restartBtn.style.display = "inline-block";
+  noBtn.style.display = "none"; // Hide the alternative button
+
+  // Confetti explosion
+  for(let i=0;i<250;i++){
+    const conf = document.createElement("div");
+    conf.style.position="absolute";
+    conf.style.width="6px";
+    conf.style.height="6px";
+    conf.style.backgroundColor=`hsl(${Math.random()*360},80%,60%)`;
+    conf.style.left=window.innerWidth/2 + "px";
+    conf.style.top=window.innerHeight/2 + "px";
+    conf.style.borderRadius="50%";
+    animLayer.appendChild(conf);
+    const dx=(Math.random()-0.5)*1000;
+    const dy=(Math.random()-0.5)*1000;
+    conf.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],{duration:1500+Math.random()*1500,easing:"ease-out"});
+    setTimeout(()=>conf.remove(),3000);
+  }
+});
+
+// ----------------- No Button -----------------
+noBtn.addEventListener("click", () => {
+  clearInterval(heartInterval);
+  animLayer.innerHTML = "";
+  result.innerHTML = `
+    <h2>How could you 😭</h2>
+    <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNTJ4ZXJkZ2h6M2FwM3l2azhlZWJkeGZwMTkwMm90YXFhZngyeWxkbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/dCwNmR9BBOzKpiBQOs/giphy.gif">
+  `;
+  restartBtn.style.display = "inline-block";
+  yesBtn.style.display = "none"; // Hide the alternative button
+  document.body.style.backgroundColor = "#333";
+
+  // Stormy Rain
+  for(let i=0;i<80;i++){
+    const drop = document.createElement("div");
+    drop.style.position="absolute";
+    drop.style.width="2px";
+    drop.style.height="15px";
+    drop.style.backgroundColor="rgba(0,0,0,0.5)";
+    drop.style.left=Math.random()*window.innerWidth + "px";
+    drop.style.top=Math.random()*window.innerHeight + "px";
+    animLayer.appendChild(drop);
+    drop.animate([{transform:"translateY(0px)",opacity:0.5},{transform:`translateY(${window.innerHeight}px)`,opacity:0}],{duration:800+Math.random()*800,iterations:Infinity,easing:"linear"});
+  }
+});
+
+// ----------------- No Button Movement -----------------
+noBtn.addEventListener("mouseenter", () => {
+  if(moveCount>=maxMoves){
+    noBtn.textContent="Fine 😔";
+    noBtn.style.opacity="0.6";
+    return;
+  }
+  moveCount++;
+  const maxX = 220; // movement limit to the right of Yes button
+  const maxY = 90;  // vertical wiggle
+  const randomX = Math.random()*maxX;
+  const randomY = (Math.random()-0.5)*maxY;
+  noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+});
+
+// ----------------- Restart -----------------
+restartBtn.addEventListener("click", resetPage);
+</script>
+</body>
+</html>
